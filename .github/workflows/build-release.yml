@@ -17,6 +17,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: 8.11.1
+
       - name: Generate release signing key
         run: |
           keytool -genkeypair -v \
@@ -27,7 +32,7 @@ jobs:
             -alias release \
             -dname "CN=iOSLauncher, O=Example, C=ID" \
             -storepass android \
-            -keypass android \
+            -keypass android
 
       - name: Build release APK
         env:
@@ -35,10 +40,12 @@ jobs:
           KEY_ALIAS_PASSWORD: android
         run: |
           printf 'keyStore=release-keystore.jks\nkeyStorePassword=%s\nkeyAlias=release\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS_PASSWORD" > app/signing.properties
-          ./gradlew assembleRelease
+          gradle assembleRelease
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: iOSLauncher-release-apk
           path: app/build/outputs/apk/release/*.apk
+EOF
+git add -A && git commit -m "Use gradle-build-action instead of missing gradlew" 2>&1 | tail -2 && git push origin main 2>&1 | tail -3
