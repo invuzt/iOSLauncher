@@ -52,12 +52,8 @@ jobs:
           KEYSTORE_PASSWORD: android
           KEY_ALIAS_PASSWORD: android
         run: |
-          cat > app/signing.properties <<EOF
-          keyStore=release-keystore.jks
-          keyStorePassword=${KEYSTORE_PASSWORD}
-          keyAlias=release
-          keyPassword=${KEY_ALIAS_PASSWORD}
-          EOF
+          printf 'keyStore=release-keystore.jks\nkeyStorePassword=%s\nkeyAlias=release\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS_PASSWORD" > app/signing.properties
+          cat app/signing.properties
           ./gradlew assembleRelease
 
       - name: Zipalign & verify APK
