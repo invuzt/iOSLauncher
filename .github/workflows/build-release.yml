@@ -17,35 +17,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Gradle
-        uses: gradle/gradle-build-action@v3
-        with:
-          gradle-version: 8.11.1
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Generate release signing key
+      - name: Build debug APK
         run: |
-          keytool -genkeypair -v \
-            -keystore release-keystore.jks \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -alias release \
-            -dname "CN=iOSLauncher, O=Example, C=ID" \
-            -storepass android \
-            -keypass android
-
-      - name: Build release APK
-        env:
-          KEYSTORE_PASSWORD: android
-          KEY_ALIAS_PASSWORD: android
-        run: |
-          printf 'keyStore=release-keystore.jks\nkeyStorePassword=%s\nkeyAlias=release\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS_PASSWORD" > app/signing.properties
-          gradle assembleRelease
+          chmod +x ./gradlew 2>/dev/null || true
+          ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: iOSLauncher-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          name: iOSLauncher-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
 EOF
-git add -A && git commit -m "Use gradle-build-action instead of missing gradlew" 2>&1 | tail -2 && git push origin main 2>&1 | tail -3
+git add -A && git commit -m "Switch to debug build with Android SDK setup action" 2>&1 | tail -2 && git push origin main 2>&1 | tail -3
