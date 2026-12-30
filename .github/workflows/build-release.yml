@@ -28,7 +28,6 @@ jobs:
             -dname "CN=iOSLauncher, O=Example, C=ID" \
             -storepass android \
             -keypass android \
-            -nopass
 
       - name: Build release APK
         env:
