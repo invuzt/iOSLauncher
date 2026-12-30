@@ -3,6 +3,12 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def signingPropertiesFile = rootProject.file('app/signing.properties')
+def signingProperties = new Properties()
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+}
+
 android {
     namespace 'com.example.ioslauncher'
     compileSdk 34
@@ -19,6 +25,18 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingProperties.containsKey('keyStore')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    signingConfigs {
+        release {
+            keyAlias signingProperties['keyAlias'] ?: 'release'
+            keyPassword signingProperties['keyPassword'] ?: 'android'
+            storeFile signingProperties.containsKey('keyStore') ? file(signingProperties['keyStore']) : null
+            storePassword signingProperties['keyStorePassword'] ?: 'android'
         }
     }
 
