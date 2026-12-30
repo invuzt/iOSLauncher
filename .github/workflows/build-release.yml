@@ -10,4 +10,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo "test"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Generate release signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore release-keystore.jks \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias release \
+            -dname "CN=iOSLauncher, O=Example, C=ID" \
+            -storepass android \
+            -keypass android \
+            -nopass
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: android
+          KEY_ALIAS_PASSWORD: android
+        run: |
+          printf 'keyStore=release-keystore.jks\nkeyStorePassword=%s\nkeyAlias=release\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS_PASSWORD" > app/signing.properties
+          ./gradlew assembleRelease
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOSLauncher-release-apk
+          path: app/build/outputs/apk/release/*.apk
